@@ -1,5 +1,21 @@
 # Change Log
 
+## Unreleased
+
+**Security:**
+
+- fix(android): add signature-level permission to `BackgroundActionButtonHandler` and `PushDismissedHandler` receivers, matching the existing `PushHandlerActivity`/`BackgroundHandlerActivity` pattern. Not expected to affect any app using the plugin as intended — only relevant if you send explicit intents to these receivers from outside the plugin.
+- fix(android,ios): strip the `nativeAction`/`nativeActions` config (including its `token`) from `additionalData` before it reaches JS — it's now native-only in practice, not just in intent.
+
+**Features:**
+
+- feat(ios): support an arbitrary-length action array for a `categories` entry, as an alternative to the fixed `yes`/`no`/`maybe` shape. Existing `yes`/`no`/`maybe` categories continue to work unchanged.
+- feat(android,ios): add an opt-in `nativeAction` (Android, per action) / `nativeActions` (iOS, top-level payload map) field that fires a background action button's HTTP request directly from native code, authenticated by a scoped, short-lived, server-minted token — without requiring the JS bridge/WebView to be alive. See docs/PAYLOAD.md, "Native-Only Background Actions". Intended for idempotent, low-stakes actions only.
+
+  **New dependency:** Android now pulls in `androidx.work:work-runtime-ktx` (WorkManager) to run this feature's background HTTP call. This is additive/non-breaking for existing apps but increases the plugin's transitive dependency footprint.
+
+- feat: document `actionCallback` in `NotificationEventAdditionalData` typings — already real at runtime (used to route action-button presses to their named JS event) but previously untyped.
+
 ## 7.0.0
 
 **Breaking Changes:**

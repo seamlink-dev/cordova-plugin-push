@@ -27,6 +27,7 @@
 #import "PushPluginConstants.h"
 #import "PushPluginFCM.h"
 #import "PushPluginSettings.h"
+#import "NativeActionExecutor.h"
 
 @interface PushPlugin ()
 
@@ -424,6 +425,19 @@
     [modifiedUserInfo setObject:applicationStateNumber forKey:@"applicationState"];
     [modifiedUserInfo setObject:response.actionIdentifier forKey:@"actionCallback"];
 
+    // Optional native-only background execution for the pressed action button (see
+    // docs/PAYLOAD.md, "Native-Only Background Actions"). Because iOS categories/actions are
+    // registered once at init, the per-push url/token can't live in the category definition —
+    // it travels in a top-level `nativeActions` map on the push payload, keyed by action identifier.
+    NSDictionary *nativeActionConfig = nil;
+    NSDictionary *nativeActionsMap = originalUserInfo[@"nativeActions"];
+    if ([nativeActionsMap isKindOfClass:[NSDictionary class]]) {
+        id candidate = nativeActionsMap[response.actionIdentifier];
+        if ([candidate isKindOfClass:[NSDictionary class]]) {
+            nativeActionConfig = candidate;
+        }
+    }
+
     switch (applicationState) {
         case UIApplicationStateActive:
         {
@@ -484,7 +498,43 @@
             self.isForeground = NO;
             self.notificationMessage = [modifiedUserInfo copy];
 
-            [self performSelectorOnMainThread:@selector(notificationReceived) withObject:self waitUntilDone:NO];
+            if (nativeActionConfig) {
+                NSString *notifyJs = nativeActionConfig[@"notifyJs"];
+                if (![notifyJs isKindOfClass:[NSString class]]) {
+                    notifyJs = @"always";
+                }
+
+                if ([notifyJs isEqualToString:@"always"]) {
+                    // Preserve today's behavior exactly: notify JS immediately, regardless of the
+                    // native call's outcome. Fire the native call alongside it, not gating on it.
+                    [[NativeActionExecutor sharedInstance] executeWithConfig:nativeActionConfig completion:nil];
+                    [self performSelectorOnMainThread:@selector(notificationReceived) withObject:self waitUntilDone:NO];
+                } else {
+                    __weak __typeof(self) weakSelf = self;
+                    [[NativeActionExecutor sharedInstance] executeWithConfig:nativeActionConfig completion:^(BOOL success, NSInteger statusCode) {
+                        __typeof(self) strongSelf = weakSelf;
+                        if (!strongSelf) {
+                            safeHandler();
+                            return;
+                        }
+
+                        BOOL shouldNotifyJs = [notifyJs isEqualToString:@"onFailure"] && !success;
+                        if (shouldNotifyJs) {
+                            NSMutableDictionary *withResult = [strongSelf.notificationMessage mutableCopy];
+                            withResult[@"nativeExecutionResult"] = success ? @"success" : @"failure";
+                            withResult[@"nativeExecutionStatusCode"] = @(statusCode);
+                            strongSelf.notificationMessage = [withResult copy];
+                            [strongSelf performSelectorOnMainThread:@selector(notificationReceived) withObject:strongSelf waitUntilDone:NO];
+                        } else {
+                            // "never", or "onFailure" that succeeded: JS is never notified, so we
+                            // must tell the system ourselves that background processing is done.
+                            safeHandler();
+                        }
+                    }];
+                }
+            } else {
+                [self performSelectorOnMainThread:@selector(notificationReceived) withObject:self waitUntilDone:NO];
+            }
             break;
         }
     }
@@ -507,6 +557,8 @@
         // @todo do not sent applicationState data to front for now. Figure out if we can add
         // similar data to the other platforms.
         [mutableNotificationMessage removeObjectForKey:@"applicationState"];
+        // Never forward the raw nativeActions config (including its token/url) to JS.
+        [mutableNotificationMessage removeObjectForKey:@"nativeActions"];
         self.notificationMessage = [mutableNotificationMessage copy];
 
         for (id key in self.notificationMessage) {

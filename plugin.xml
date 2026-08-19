@@ -35,6 +35,10 @@
       <permission android:name="${applicationId}.permission.PushHandlerActivity" android:protectionLevel="signature"></permission>
       <uses-permission android:name="${applicationId}.permission.BackgroundHandlerActivity"/>
       <permission android:name="${applicationId}.permission.BackgroundHandlerActivity" android:protectionLevel="signature"></permission>
+      <uses-permission android:name="${applicationId}.permission.BackgroundActionButtonHandler"/>
+      <permission android:name="${applicationId}.permission.BackgroundActionButtonHandler" android:protectionLevel="signature"></permission>
+      <uses-permission android:name="${applicationId}.permission.PushDismissedHandler"/>
+      <permission android:name="${applicationId}.permission.PushDismissedHandler" android:protectionLevel="signature"></permission>
     </config-file>
 
     <config-file target="AndroidManifest.xml" parent="/manifest/application">
@@ -46,8 +50,8 @@
         </intent-filter>
       </activity>
 
-      <receiver android:name="com.adobe.phonegap.push.BackgroundActionButtonHandler"/>
-      <receiver android:name="com.adobe.phonegap.push.PushDismissedHandler"/>
+      <receiver android:name="com.adobe.phonegap.push.BackgroundActionButtonHandler" android:exported="false" android:permission="${applicationId}.permission.BackgroundActionButtonHandler"/>
+      <receiver android:name="com.adobe.phonegap.push.PushDismissedHandler" android:exported="false" android:permission="${applicationId}.permission.PushDismissedHandler"/>
 
       <service android:name="com.adobe.phonegap.push.FCMService" android:exported="false">
         <intent-filter>
@@ -64,10 +68,12 @@
 
     <preference name="ANDROIDX_CORE_VERSION" default="1.16.0"/>
     <preference name="FCM_VERSION" default="24.1.0"/>
+    <preference name="ANDROIDX_WORK_VERSION" default="2.10.0"/>
 
     <framework src="androidx.core:core:$ANDROIDX_CORE_VERSION" />
     <framework src="me.leolin:ShortcutBadger:1.1.22@aar"/>
     <framework src="com.google.firebase:firebase-messaging:$FCM_VERSION"/>
+    <framework src="androidx.work:work-runtime-ktx:$ANDROIDX_WORK_VERSION"/>
 
     <source-file src="src/android/com/adobe/phonegap/push/FCMService.kt" target-dir="java/com/adobe/phonegap/push/"/>
     <source-file src="src/android/com/adobe/phonegap/push/PushConstants.kt" target-dir="java/com/adobe/phonegap/push/"/>
@@ -76,6 +82,7 @@
     <source-file src="src/android/com/adobe/phonegap/push/PushPlugin.kt" target-dir="java/com/adobe/phonegap/push/"/>
     <source-file src="src/android/com/adobe/phonegap/push/BackgroundActionButtonHandler.kt" target-dir="java/com/adobe/phonegap/push/"/>
     <source-file src="src/android/com/adobe/phonegap/push/PushDismissedHandler.kt" target-dir="java/com/adobe/phonegap/push/"/>
+    <source-file src="src/android/com/adobe/phonegap/push/NativeActionWorker.kt" target-dir="java/com/adobe/phonegap/push/"/>
   </platform>
 
   <platform name="browser">
@@ -118,12 +125,14 @@
     <source-file src="src/ios/PushPluginConstants.m"/>
     <source-file src="src/ios/PushPluginFCM.m"/>
     <source-file src="src/ios/PushPluginSettings.m"/>
+    <source-file src="src/ios/NativeActionExecutor.m"/>
 
     <header-file src="src/ios/AppDelegate+PushPlugin.h"/>
     <header-file src="src/ios/PushPlugin.h"/>
     <source-file src="src/ios/PushPluginConstants.h"/>
     <header-file src="src/ios/PushPluginFCM.h"/>
     <header-file src="src/ios/PushPluginSettings.h"/>
+    <header-file src="src/ios/NativeActionExecutor.h"/>
 
     <framework src="PushKit.framework"/>
 

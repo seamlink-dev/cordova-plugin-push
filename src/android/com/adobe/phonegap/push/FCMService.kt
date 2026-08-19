@@ -637,12 +637,16 @@ class FCMService : FirebaseMessagingService() {
     extras: Bundle?,
     foreground: Boolean,
     notId: Int,
+    nativeAction: String? = null,
   ) {
     intent.apply {
       putExtra(PushConstants.CALLBACK, callback)
       putExtra(PushConstants.PUSH_BUNDLE, extras)
       putExtra(PushConstants.FOREGROUND, foreground)
       putExtra(PushConstants.NOT_ID, notId)
+      if (nativeAction != null) {
+        putExtra(PushConstants.NATIVE_ACTION, nativeAction)
+      }
     }
   }
 
@@ -681,6 +685,7 @@ class FCMService : FirebaseMessagingService() {
           var intent: Intent?
           var pIntent: PendingIntent?
           val callback = action.getString(PushConstants.CALLBACK)
+          val nativeAction = action.optJSONObject(PushConstants.NATIVE_ACTION)?.toString()
 
           when {
             inline -> {
@@ -694,7 +699,7 @@ class FCMService : FirebaseMessagingService() {
                 Intent(this, BackgroundActionButtonHandler::class.java)
               }
 
-              updateIntent(intent, callback, extras, foreground, notId)
+              updateIntent(intent, callback, extras, foreground, notId, nativeAction)
 
               pIntent = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.M) {
                 Log.d(TAG, "push activity for notId $notId")
@@ -719,7 +724,7 @@ class FCMService : FirebaseMessagingService() {
 
             foreground -> {
               intent = Intent(this, PushHandlerActivity::class.java)
-              updateIntent(intent, callback, extras, foreground, notId)
+              updateIntent(intent, callback, extras, foreground, notId, nativeAction)
               pIntent = PendingIntent.getActivity(
                 this, uniquePendingIntentRequestCode,
                 intent,
@@ -729,7 +734,7 @@ class FCMService : FirebaseMessagingService() {
 
             else -> {
               intent = Intent(this, BackgroundActionButtonHandler::class.java)
-              updateIntent(intent, callback, extras, foreground, notId)
+              updateIntent(intent, callback, extras, foreground, notId, nativeAction)
               pIntent = PendingIntent.getBroadcast(
                 this, uniquePendingIntentRequestCode,
                 intent,

@@ -254,7 +254,7 @@ declare namespace PhonegapPluginPush {
 	}
 
 	interface CategoryArray {
-		[name: string]: CategoryAction
+		[name: string]: CategoryAction | CategoryActionArray
 	}
 
 	interface CategoryAction {
@@ -262,6 +262,13 @@ declare namespace PhonegapPluginPush {
 		no?: CategoryActionData
 		maybe?: CategoryActionData
 	}
+
+	/**
+	 * An arbitrary-length alternative to CategoryAction's fixed yes/no/maybe keys, for categories
+	 * with a different number or naming of action buttons.
+	 * See https://github.com/havesource/cordova-plugin-push/blob/master/docs/PAYLOAD.md#action-buttons-1
+	 */
+	type CategoryActionArray = CategoryActionData[]
 
 	interface CategoryActionData {
 		/**
@@ -280,6 +287,70 @@ declare namespace PhonegapPluginPush {
 		 * Colors the button red as a warning to the user that the action may be destructive.
 		 */
 		destructive: boolean
+	}
+
+	/**
+	 * An Android notification action button, as accepted in the payload's `actions` array.
+	 * See https://github.com/havesource/cordova-plugin-push/blob/master/docs/PAYLOAD.md#action-buttons
+	 */
+	interface ActionButton {
+		/**
+		 * The label for the button.
+		 */
+		title: string
+		/**
+		 * The javascript event you want to fire.
+		 */
+		callback: string
+		/**
+		 * The name of the icon resource to display on the button. Android only.
+		 */
+		icon?: string
+		/**
+		 * Whether or not to bring your app to the foreground. Defaults to true.
+		 */
+		foreground?: boolean
+		/**
+		 * Whether the button should show an inline reply text input. Android only, defaults to false.
+		 */
+		inline?: boolean
+		/**
+		 * The placeholder label for the inline reply text input, when `inline` is true.
+		 */
+		replyLabel?: string
+		/**
+		 * Optional native-only background execution: fires an authenticated HTTP request directly from
+		 * native code when this action button is pressed, without requiring the JS bridge/WebView to be alive.
+		 * Intended for idempotent, low-stakes actions only (e.g. "mark as read") — see PAYLOAD.md.
+		 */
+		nativeAction?: NativeActionConfig
+	}
+
+	interface NativeActionConfig {
+		/**
+		 * The URL to call when the action button is pressed.
+		 */
+		url: string
+		/**
+		 * The HTTP method to use. Defaults to "POST".
+		 */
+		method?: string
+		/**
+		 * A scoped, short-lived, server-minted, single-use token authenticating this specific action —
+		 * not a synced session token. See PAYLOAD.md for the recommended token model.
+		 */
+		token?: string
+		/**
+		 * The header name the token is sent in. Defaults to "Authorization".
+		 */
+		tokenHeader?: string
+		/**
+		 * Controls whether/when the JS bridge is still notified after the native call completes.
+		 * "always" (default, matches pre-existing behavior): notify JS regardless of outcome.
+		 * "onFailure": only notify JS if the native call fails.
+		 * "never": fire-and-forget, JS is never notified.
+		 */
+		notifyJs?: 'always' | 'onFailure' | 'never'
 	}
 
 	interface RegistrationEventResponse {
@@ -338,6 +409,18 @@ declare namespace PhonegapPluginPush {
 		collapse_key?: string
 		from?: string
 		notId?: string
+		/**
+		 * The callback name of the action button that was pressed, if the notification was triggered by an action button.
+		 */
+		actionCallback?: string
+		/**
+		 * The outcome of a native-only background action (see NativeActionConfig), if one was configured for the pressed action button.
+		 */
+		nativeExecutionResult?: 'success' | 'failure' | 'skipped'
+		/**
+		 * The HTTP status code returned by a native-only background action's request, if one was configured and executed.
+		 */
+		nativeExecutionStatusCode?: number
 	}
 
 	interface Channel {

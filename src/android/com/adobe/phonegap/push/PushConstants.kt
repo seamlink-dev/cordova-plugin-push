@@ -110,4 +110,14 @@ object PushConstants {
   const val CLEAR_NOTIFICATION: String = "clearNotification"
   const val MESSAGE_ID: String = "google.message_id"
   const val IS_ENABLED: String = "isEnabled"
+
+  // Native-only background action execution (see BackgroundActionButtonHandler/NativeActionWorker)
+  const val NATIVE_ACTION: String = "nativeAction"
+  const val NATIVE_ACTION_URL: String = "url"
+  const val NATIVE_ACTION_METHOD: String = "method"
+  const val NATIVE_ACTION_TOKEN: String = "token"
+  const val NATIVE_ACTION_TOKEN_HEADER: String = "tokenHeader"
+  const val NATIVE_ACTION_NOTIFY_JS: String = "notifyJs"
+  const val NATIVE_EXECUTION_RESULT: String = "nativeExecutionResult"
+  const val NATIVE_EXECUTION_STATUS_CODE: String = "nativeExecutionStatusCode"
 }

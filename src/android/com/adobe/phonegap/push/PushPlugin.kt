@@ -54,6 +54,23 @@ class PushPlugin : CordovaPlugin() {
     private val gCachedExtras = Collections.synchronizedList(ArrayList<Bundle>())
 
     /**
+     * Extras awaiting a NativeActionWorker's HTTP result (nativeAction notifyJs="onFailure"),
+     * keyed by a per-attempt id. In-memory only, same tradeoff as gCachedExtras: lost on process
+     * death, which only affects the (best-effort) JS notification, not the native HTTP call itself.
+     */
+    private val gPendingNativeActionExtras = Collections.synchronizedMap(HashMap<String, Bundle>())
+
+    @JvmStatic
+    fun stashPendingNativeActionExtras(id: String, extras: Bundle) {
+      gPendingNativeActionExtras[id] = extras
+    }
+
+    @JvmStatic
+    fun takePendingNativeActionExtras(id: String): Bundle? {
+      return gPendingNativeActionExtras.remove(id)
+    }
+
+    /**
      *
      */
     fun sendEvent(json: JSONObject?) {
@@ -71,6 +88,25 @@ class PushPlugin : CordovaPlugin() {
      */
     @JvmStatic
     fun sendExtras(extras: Bundle?) {
+      /**
+       * Returns a copy of an `actions` JSON array with each entry's `nativeAction` config
+       * (including its token/url) removed, so it never reaches JS.
+       */
+      fun stripNativeActionFromActions(actions: JSONArray): JSONArray {
+        val sanitized = JSONArray()
+        for (i in 0 until actions.length()) {
+          val action = actions.optJSONObject(i) ?: continue
+          if (action.has(PushConstants.NATIVE_ACTION)) {
+            val sanitizedAction = JSONObject(action.toString())
+            sanitizedAction.remove(PushConstants.NATIVE_ACTION)
+            sanitized.put(sanitizedAction)
+          } else {
+            sanitized.put(action)
+          }
+        }
+        return sanitized
+      }
+
       /**
        * Serializes a bundle to JSON.
        *
@@ -120,6 +156,17 @@ class PushPlugin : CordovaPlugin() {
 
               key == PushConstants.DISMISSED -> {
                 additionalData.put(key, extras.getBoolean(PushConstants.DISMISSED))
+              }
+
+              // Never forward the raw nativeAction config (including its token/url) to JS.
+              key == PushConstants.NATIVE_ACTION -> {}
+
+              key == PushConstants.ACTIONS && value is String -> {
+                try {
+                  additionalData.put(key, stripNativeActionFromActions(JSONArray(value)))
+                } catch (e: Exception) {
+                  additionalData.put(key, value)
+                }
               }
 
               value is String -> {

@@ -85,7 +85,7 @@
     NSMutableSet<UNNotificationCategory *> *categoriesSet = [[NSMutableSet alloc] init];
     if (categoryOptions != nil && [categoryOptions isKindOfClass:[NSDictionary class]]) {
         for (id key in categoryOptions) {
-            NSDictionary *category = [categoryOptions objectForKey:key];
+            id category = [categoryOptions objectForKey:key];
             UNNotificationCategory *notificationCategory = [self createCategoryFromDictionary:category withIdentifier:key];
             if (notificationCategory) {
                 [categoriesSet addObject:notificationCategory];
@@ -95,20 +95,30 @@
     return categoriesSet;
 }
 
-- (UNNotificationCategory *)createCategoryFromDictionary:(NSDictionary *)category withIdentifier:(NSString *)identifier {
+- (UNNotificationCategory *)createCategoryFromDictionary:(id)category withIdentifier:(NSString *)identifier {
     NSMutableArray<UNNotificationAction *> *actions = [[NSMutableArray alloc] init];
 
-    UNNotificationAction *yesAction = [self createActionFromDictionary:[category objectForKey:@"yes"]];
-    if (yesAction)
-        [actions addObject:yesAction];
+    if ([category isKindOfClass:[NSArray class]]) {
+        // Additive shape: an arbitrary-length array of action dictionaries, matching Android's `actions` payload array.
+        for (id actionDictionary in (NSArray *)category) {
+            UNNotificationAction *action = [self createActionFromDictionary:actionDictionary];
+            if (action)
+                [actions addObject:action];
+        }
+    } else if ([category isKindOfClass:[NSDictionary class]]) {
+        // Legacy shape: fixed yes/no/maybe keys. Kept for backward compatibility.
+        UNNotificationAction *yesAction = [self createActionFromDictionary:[category objectForKey:@"yes"]];
+        if (yesAction)
+            [actions addObject:yesAction];
 
-    UNNotificationAction *noAction = [self createActionFromDictionary:[category objectForKey:@"no"]];
-    if (noAction)
-        [actions addObject:noAction];
+        UNNotificationAction *noAction = [self createActionFromDictionary:[category objectForKey:@"no"]];
+        if (noAction)
+            [actions addObject:noAction];
 
-    UNNotificationAction *maybeAction = [self createActionFromDictionary:[category objectForKey:@"maybe"]];
-    if (maybeAction)
-        [actions addObject:maybeAction];
+        UNNotificationAction *maybeAction = [self createActionFromDictionary:[category objectForKey:@"maybe"]];
+        if (maybeAction)
+            [actions addObject:maybeAction];
+    }
 
     return [UNNotificationCategory categoryWithIdentifier:identifier actions:actions intentIdentifiers:@[] options:UNNotificationCategoryOptionNone];
 }

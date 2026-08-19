@@ -7,6 +7,7 @@
 #import "AppDelegate+PushPlugin.h"
 #import "PushPlugin.h"
 #import "PushPluginConstants.h"
+#import "NativeActionExecutor.h"
 #import <objc/runtime.h>
 
 @implementation AppDelegate (PushPlugin)
@@ -69,6 +70,14 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
          withCompletionHandler:(void (^)(void))completionHandler {
     NSDictionary *notificationInfo = @{@"response" : response, @"completionHandler" : completionHandler};
     [NSNotificationCenter.defaultCenter postNotificationName:PluginDidReceiveNotificationResponse object:nil userInfo:notificationInfo];
+}
+
+- (void)application:(UIApplication *)application
+    handleEventsForBackgroundURLSession:(NSString *)identifier
+                       completionHandler:(void (^)(void))completionHandler {
+    // Reconnects the native-only background action executor (see NativeActionExecutor) to its
+    // background NSURLSession so it can deliver a pending request's result after app relaunch.
+    [[NativeActionExecutor sharedInstance] handleEventsForBackgroundURLSession:identifier completionHandler:completionHandler];
 }
 
 @end

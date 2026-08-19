@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.app.RemoteInput
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Background Action Button Handler
@@ -48,7 +50,26 @@ class BackgroundActionButtonHandler : BroadcastReceiver() {
         }
       }
 
-      PushPlugin.sendExtras(extras)
+      val nativeActionJson = extras.getString(PushConstants.NATIVE_ACTION)
+      val notifyJs = nativeActionJson?.let {
+        try {
+          JSONObject(it).optString(PushConstants.NATIVE_ACTION_NOTIFY_JS, "always")
+        } catch (e: JSONException) {
+          "always"
+        }
+      } ?: "always"
+
+      if (nativeActionJson != null) {
+        Log.d(TAG, "nativeAction present, enqueuing native execution")
+        NativeActionWorker.enqueue(context, nativeActionJson, extras)
+      }
+
+      // "onFailure"/"never" defer (or skip) the JS notification to NativeActionWorker, once the
+      // native HTTP call's outcome is known. Absent nativeAction (or "always") preserves today's
+      // behavior of always notifying JS immediately.
+      if (notifyJs == "always") {
+        PushPlugin.sendExtras(extras)
+      }
     }
   }
 }
