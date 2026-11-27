@@ -1,6 +1,6 @@
 .*
 docs
-example
-spec
-bower.json
+test
 eslint.config.js
+babel.config.js
+lcov.info

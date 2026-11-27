@@ -209,11 +209,11 @@
     NSData *deviceToken = notification.object;
 
     if (self.callbackId == nil) {
-        NSLog(@"[PushPlugin] An unexpected case was triggered where the callbackId is missing during the register for remote notification. (device token: %@)", deviceToken);
+        NSLog(@"[PushPlugin] An unexpected case was triggered where the callbackId is missing during the register for remote notification.");
         return;
     }
 
-    NSLog(@"[PushPlugin] Successfully registered device for remote notification. (device token: %@)", deviceToken);
+    NSLog(@"[PushPlugin] Successfully registered device for remote notification.");
 
     if ([self.pushPluginFCM isFCMEnabled]) {
         [self.pushPluginFCM configureTokens:deviceToken];
@@ -263,7 +263,7 @@
 - (void)didReceiveRemoteNotification:(NSNotification *)notification {
     NSDictionary *userInfo = notification.userInfo[@"userInfo"];
 
-    NSLog(@"[PushPlugin] Received remote notification (userInfo: %@)", userInfo);
+    NSLog(@"[PushPlugin] Received remote notification.");
 
     void (^completionHandler)(UIBackgroundFetchResult) = notification.userInfo[@"completionHandler"];
 
@@ -273,8 +273,7 @@
         // do some convoluted logic to find out if this should be a silent push.
         long silent = 0;
         id aps = [userInfo objectForKey:@"aps"];
-
-        id contentAvailable = [aps objectForKey:@"content-available"];
+        id contentAvailable = [aps isKindOfClass:[NSDictionary class]] ? [aps objectForKey:@"content-available"] : nil;
         if ([contentAvailable isKindOfClass:[NSString class]] && [contentAvailable isEqualToString:@"1"]) {
             silent = 1;
         } else if ([contentAvailable isKindOfClass:[NSNumber class]]) {
@@ -306,6 +305,10 @@
                 // Store the handler for the uniquly created notId.
             }
 
+            void (^existingHandler)(UIBackgroundFetchResult) = self.handlerObj[notIdKey];
+            if (existingHandler) {
+                existingHandler(UIBackgroundFetchResultNoData);
+            }
             [self.handlerObj setObject:safeHandler forKey:notIdKey];
 
             NSLog(@"[PushPlugin] Stored the completion handler for the background processing of notId %@", notIdKey);
@@ -411,9 +414,7 @@
     // The original response that comes from the AppDelegate's didReceiveNotificationResponse.
     UNNotificationResponse *response = notification.userInfo[@"response"];
 
-    NSLog(@"[PushPlugin] Notification was received. (actionIdentifier %@, notification: %@)",
-          response.actionIdentifier,
-          response.notification.request.content.userInfo);
+    NSLog(@"[PushPlugin] Notification was received. (actionIdentifier %@)", response.actionIdentifier);
 
     void (^completionHandler)(void) = notification.userInfo[@"completionHandler"];
 
@@ -427,7 +428,7 @@
     switch (applicationState) {
         case UIApplicationStateActive:
         {
-            NSLog(@"[PushPlugin] App is active. Notification message set with: %@", modifiedUserInfo);
+            NSLog(@"[PushPlugin] App is active. Notification message set.");
 
             self.isForeground = YES;
             self.notificationMessage = [modifiedUserInfo copy];
@@ -439,7 +440,7 @@
         }
         case UIApplicationStateInactive:
         {
-            NSLog(@"[PushPlugin] App is inactive. Storing notification message for later launch with: %@", modifiedUserInfo);
+            NSLog(@"[PushPlugin] App is inactive. Storing notification message for later launch.");
 
             self.coldstart = YES;
             self.isForeground = NO;
@@ -451,9 +452,9 @@
         }
         case UIApplicationStateBackground:
         {
-            NSLog(@"[PushPlugin] App is in the background. Notification message set with: %@", modifiedUserInfo);
+            NSLog(@"[PushPlugin] App is in the background. Notification message set.");
 
-            void (^safeHandler)(void) = ^{
+            void (^safeHandler)(UIBackgroundFetchResult) = ^(UIBackgroundFetchResult result){
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (completionHandler) {
                         completionHandler();
@@ -477,6 +478,10 @@
                 // Store the handler for the uniquly created notId.
             }
 
+            void (^existingHandler)(UIBackgroundFetchResult) = self.handlerObj[notIdKey];
+            if (existingHandler) {
+                existingHandler(UIBackgroundFetchResultNoData);
+            }
             [self.handlerObj setObject:safeHandler forKey:notIdKey];
 
             NSLog(@"[PushPlugin] Stored the completion handler for the background processing of notId %@", notIdKey);
@@ -510,7 +515,7 @@
         self.notificationMessage = [mutableNotificationMessage copy];
 
         for (id key in self.notificationMessage) {
-            if ([key isEqualToString:@"aps"]) {
+            if ([key isEqualToString:@"aps"] && [[self.notificationMessage objectForKey:@"aps"] isKindOfClass:[NSDictionary class]]) {
                 id aps = [self.notificationMessage objectForKey:@"aps"];
 
                 for(id key in aps) {
@@ -724,11 +729,7 @@
     }
 
     NSLog(@"[PushPlugin] VoIP register success");
-    const unsigned *tokenBytes = [credentials.token bytes];
-    NSString *sToken = [NSString stringWithFormat:@"%08x%08x%08x%08x%08x%08x%08x%08x",
-                        ntohl(tokenBytes[0]), ntohl(tokenBytes[1]), ntohl(tokenBytes[2]),
-                        ntohl(tokenBytes[3]), ntohl(tokenBytes[4]), ntohl(tokenBytes[5]),
-                        ntohl(tokenBytes[6]), ntohl(tokenBytes[7])];
+    NSString *sToken = [self hexadecimalStringFromData:credentials.token];
 
     [self registerWithToken:sToken];
 }
