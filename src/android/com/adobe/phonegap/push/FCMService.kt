@@ -627,6 +627,7 @@ class FCMService : FirebaseMessagingService() {
         NotificationCompat.Builder(context, channelID)
       }
     } else {
+      @Suppress("DEPRECATION")
       return NotificationCompat.Builder(context)
     }
   }

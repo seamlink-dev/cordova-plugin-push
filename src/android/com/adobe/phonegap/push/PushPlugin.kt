@@ -101,6 +101,7 @@ class PushPlugin : CordovaPlugin() {
 
           while (it.hasNext()) {
             val key = it.next()
+            @Suppress("DEPRECATION")
             val value = extras[key]
 
             Log.d(TAG, "Extras Iteration: key=$key")
@@ -614,6 +615,7 @@ class PushPlugin : CordovaPlugin() {
     })
   }
 
+  @Suppress("DEPRECATION")
   private fun checkForPostNotificationsPermission(): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       if (!PermissionHelper.hasPermission(this, Manifest.permission.POST_NOTIFICATIONS)) {
@@ -911,6 +913,7 @@ class PushPlugin : CordovaPlugin() {
     }
   }
 
+  @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
   override fun onRequestPermissionResult(
     requestCode: Int,
     permissions: Array<out String>?,
