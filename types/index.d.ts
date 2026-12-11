@@ -134,7 +134,7 @@ declare namespace PhonegapPluginPush {
 			icon?: string
 			/**
 			 * Sets the background color of the small icon on Android 5.0 and greater.
-			 * Supported Formats - http://developer.android.com/reference/android/graphics/Color.html#parseColor(java.lang.String)
+			 * Supported Formats - https://developer.android.com/reference/android/graphics/Color.html#parseColor(java.lang.String)
 			 */
 			iconColor?: string
 			/**
@@ -169,20 +169,6 @@ declare namespace PhonegapPluginPush {
 			 * The key to search for title of notification. Default is 'title'.
 			 */
 			titleKey?: string
-		}
-
-		/**
-		 * Browser specific initialization options.
-		 */
-		browser?: {
-			/**
-			 * URL for the push server you want to use. Default is 'http://push.api.phonegap.com/v1/push'.
-			 */
-			pushServiceURL?: string
-			/**
-			 * Your GCM API key if you are using VAPID keys.
-			 */
-			applicationServerKey?: string
 		}
 
 		/**

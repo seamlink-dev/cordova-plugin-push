@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
   xmlns:android="http://schemas.android.com/apk/res/android"
-  id="@havesource/cordova-plugin-push" version="7.0.0">
+  id="@havesource/cordova-plugin-push" version="8.0.0-dev.0">
 
   <name>Cordova Push Plugin</name>
   <description>Enable receiving push notifications on Android and iOS devices. Android uses Firebase Cloud Messaging. iOS uses Apple APNS Notifications.</description>
@@ -13,9 +13,9 @@
   </js-module>
 
   <engines>
-    <engine name="cordova" version=">=10.0.0"/>
-    <engine name="cordova-android" version=">=12.0.0"/>
-    <engine name="cordova-ios" version=">=6.0.0"/>
+    <engine name="cordova" version=">=12.0.0"/>
+    <engine name="cordova-android" version=">=14.0.0"/>
+    <engine name="cordova-ios" version=">=7.0.0"/>
   </engines>
 
   <platform name="android">
@@ -66,8 +66,8 @@
       <preference name="GradlePluginKotlinEnabled" value="true" />
     </config-file>
 
-    <preference name="ANDROIDX_CORE_VERSION" default="1.16.0"/>
-    <preference name="FCM_VERSION" default="24.1.0"/>
+    <preference name="ANDROIDX_CORE_VERSION" default="1.18.0"/>
+    <preference name="FCM_VERSION" default="25.0.2"/>
     <preference name="ANDROIDX_WORK_VERSION" default="2.10.0"/>
 
     <framework src="androidx.core:core:$ANDROIDX_CORE_VERSION" />
@@ -85,19 +85,10 @@
     <source-file src="src/android/com/adobe/phonegap/push/NativeActionWorker.kt" target-dir="java/com/adobe/phonegap/push/"/>
   </platform>
 
-  <platform name="browser">
-    <js-module src="www/browser/push.js" name="BrowserPush">
-      <clobbers target="PushNotification"/>
-    </js-module>
+  <platform name="ios" package="swift">
+    <preference name="IOS_FIREBASE_MESSAGING_VERSION" default="12.14.0"/>
 
-    <asset src="src/browser/ServiceWorker.js" target="ServiceWorker.js"/>
-    <asset src="src/browser/manifest.json" target="manifest.json"/>
-
-    <hook type="after_prepare" src="hooks/browser/updateManifest.js"/>
-  </platform>
-
-  <platform name="ios">
-    <preference name="IOS_FIREBASE_MESSAGING_VERSION" default="11.8.0"/>
+    <hook type="after_plugin_install" src="hooks/ios/after_plugin_install.js" />
 
     <config-file target="config.xml" parent="/*">
       <feature name="PushNotification">
@@ -120,14 +111,14 @@
       <string>production</string>
     </config-file>
 
-    <source-file src="src/ios/AppDelegate+PushPlugin.m"/>
+    <source-file src="src/ios/CDVAppDelegate+PushPlugin.m"/>
     <source-file src="src/ios/PushPlugin.m"/>
     <source-file src="src/ios/PushPluginConstants.m"/>
     <source-file src="src/ios/PushPluginFCM.m"/>
     <source-file src="src/ios/PushPluginSettings.m"/>
     <source-file src="src/ios/NativeActionExecutor.m"/>
 
-    <header-file src="src/ios/AppDelegate+PushPlugin.h"/>
+    <header-file src="src/ios/CDVAppDelegate+PushPlugin.h"/>
     <header-file src="src/ios/PushPlugin.h"/>
     <source-file src="src/ios/PushPluginConstants.h"/>
     <header-file src="src/ios/PushPluginFCM.h"/>
@@ -141,9 +132,8 @@
         <source url="https://cdn.cocoapods.org/"/>
       </config>
       <pods use-frameworks="true">
-        <pod name="Firebase/Messaging" spec="$IOS_FIREBASE_MESSAGING_VERSION" />
+        <pod name="Firebase/Messaging" spec="$IOS_FIREBASE_MESSAGING_VERSION" nospm="true" />
       </pods>
     </podspec>
   </platform>
-
 </plugin>

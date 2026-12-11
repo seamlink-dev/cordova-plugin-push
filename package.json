@@ -1,39 +1,46 @@
 {
   "name": "@havesource/cordova-plugin-push",
-  "version": "7.0.1-dev.0",
+  "version": "8.0.0-dev.0",
   "description": "Register and receive push notifications.",
   "scripts": {
     "build": "babel src/js --out-dir www",
     "build:watch": "nodemon -w ./src/js -e js -x npm run build",
     "lint": "eslint .",
     "lint:fix": "npm run lint -- --fix",
-    "jasmine": "jasmine --config=spec/unit.json",
+    "test:unit": "node --test --test-timeout=5000 --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=lcov.info",
     "precommit-msg": "echo 'Pre-commit checks...' && exit 0",
-    "test": "npm run build && npm run lint && npm run jasmine"
+    "test": "npm run build && npm run lint && npm run test:unit"
   },
   "repository": "github:havesource/cordova-plugin-push",
   "keywords": [
     "ecosystem:cordova",
     "cordova-ios",
-    "cordova-android",
-    "cordova-browser"
+    "cordova-android"
   ],
   "author": "HaveSource",
   "license": "MIT",
   "bugs": "https://github.com/havesource/cordova-plugin-push/issues",
   "homepage": "https://github.com/havesource/cordova-plugin-push#readme",
+  "dependencies": {
+    "nopt": "^10.0.1",
+    "semver": "^7.8.5"
+  },
   "devDependencies": {
-    "@babel/cli": "^7.28.3",
-    "@babel/core": "^7.28.5",
-    "@babel/eslint-parser": "^7.28.5",
-    "@babel/preset-env": "^7.28.5",
-    "@cordova/eslint-config": "^6.0.0",
-    "babel-plugin-add-header-comment": "^1.0.3",
-    "jasmine": "^5.12.0",
-    "nodemon": "^3.1.11"
+    "@babel/cli": "^8.1.0",
+    "@babel/core": "^8.1.2",
+    "@babel/eslint-parser": "^8.1.2",
+    "@babel/preset-env": "^8.0.7",
+    "@cordova/eslint-config": "^6.0.1",
+    "nodemon": "^3.1.14"
   },
   "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
     "cordovaDependencies": {
+      "8.0.0": {
+        "cordova": ">=12.0.0",
+        "cordova-android": ">=14.0.0",
+        "cordova-ios": ">=7.0.0"
+      },
       "7.0.0": {
         "cordova": ">=10.0.0",
         "cordova-android": ">=12.0.0",
@@ -76,8 +83,12 @@
     "id": "@havesource/cordova-plugin-push",
     "platforms": [
       "ios",
-      "android",
-      "browser"
+      "android"
     ]
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "11.0.9"
+    }
   }
 }

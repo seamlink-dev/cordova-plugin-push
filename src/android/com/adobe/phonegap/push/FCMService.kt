@@ -80,7 +80,7 @@ class FCMService : FirebaseMessagingService() {
    */
   override fun onNewToken(token: String) {
     super.onNewToken(token)
-    Log.d(TAG, "Refreshed token: $token")
+    Log.d(TAG, "Refreshed token")
 
     // TODO: Implement this method to send any registration to your app's servers.
     //sendRegistrationToServer(token);
@@ -225,6 +225,9 @@ class FCMService : FirebaseMessagingService() {
           }
         } catch (e: JSONException) {
           Log.d(TAG, "No Locale Found (key= $key, error=${e.message})")
+          value
+        } catch (e: IllegalFormatException) {
+          Log.d(TAG, "Locale format mismatch (key= $key)")
           value
         }
       }
@@ -419,12 +422,6 @@ class FCMService : FirebaseMessagingService() {
         mNotificationManager.cancelAll()
       }
 
-      Log.d(TAG, "message=$message")
-      Log.d(TAG, "title=$title")
-      Log.d(TAG, "contentAvailable=$contentAvailable")
-      Log.d(TAG, "forceStart=$forceStart")
-      Log.d(TAG, "badgeCount=$badgeCount")
-
       val hasMessage = !message.isNullOrEmpty()
       val hasTitle = !title.isNullOrEmpty()
 
@@ -611,20 +608,20 @@ class FCMService : FirebaseMessagingService() {
         channelID = extras.getString(PushConstants.ANDROID_CHANNEL_ID)
       }
 
-    // if the push payload specifies a channel use it
-    return if (channelID != null) {
-      NotificationCompat.Builder(context, channelID)
-    } else {
-      val channels = notificationManager.notificationChannels
-
-      channelID = if (channels.size == 1) {
-        channels[0].id
+      // if the push payload specifies a channel use it
+      return if (channelID != null) {
+        NotificationCompat.Builder(context, channelID)
       } else {
-        PushConstants.DEFAULT_CHANNEL_ID
-      }
+        val channels = notificationManager.notificationChannels
 
-      Log.d(TAG, "Using channel ID = $channelID")
-      NotificationCompat.Builder(context, channelID)
+        channelID = if (channels.size == 1) {
+          channels[0].id
+        } else {
+          PushConstants.DEFAULT_CHANNEL_ID
+        }
+
+        Log.d(TAG, "Using channel ID = $channelID")
+        NotificationCompat.Builder(context, channelID)
       }
     } else {
       return NotificationCompat.Builder(context)
@@ -1201,7 +1198,6 @@ class FCMService : FirebaseMessagingService() {
 
   private fun isAvailableSender(from: String?): Boolean {
     val savedSenderID = pushSharedPref.getString(PushConstants.SENDER_ID, "")
-    Log.d(TAG, "sender id = $savedSenderID")
-    return from == savedSenderID || (from != null && from.startsWith("/topics/"))
+    return from == savedSenderID || from!!.startsWith("/topics/")
   }
 }

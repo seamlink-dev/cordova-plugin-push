@@ -1,14 +1,14 @@
 //
-//  AppDelegate+PushPlugin.h
+//  CDVAppDelegate+PushPlugin.h
 //
 //  Created by Robert Easterday on 10/26/12.
 //
 
-#import "AppDelegate.h"
+#import <Cordova/CDVAppDelegate.h>
 
 @import UserNotifications;
 
-@interface AppDelegate (PushPlugin) <UNUserNotificationCenterDelegate>
+@interface CDVAppDelegate (PushPlugin) <UNUserNotificationCenterDelegate>
 
 - (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken;
 - (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error;

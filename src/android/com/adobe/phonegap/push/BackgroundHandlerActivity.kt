@@ -84,13 +84,13 @@ class BackgroundHandlerActivity : Activity() {
       originalExtras.putBoolean(PushConstants.DISMISSED, extras.getBoolean(PushConstants.DISMISSED))
       originalExtras.putString(
         PushConstants.ACTION_CALLBACK,
-        extras.getString(PushConstants.CALLBACK)
+        PushPlugin.findMatchingActionCallback(originalExtras, extras.getString(PushConstants.CALLBACK))
       )
       originalExtras.remove(PushConstants.NO_CACHE)
 
       RemoteInput.getResultsFromIntent(intent)?.apply {
         val reply = getCharSequence(PushConstants.INLINE_REPLY).toString()
-        Log.d(TAG, "Inline Reply: $reply")
+        Log.d(TAG, "Inline Reply received")
 
         originalExtras.putString(PushConstants.INLINE_REPLY, reply)
       }
