@@ -520,7 +520,7 @@
                     [[NativeActionExecutor sharedInstance] executeWithConfig:nativeActionConfig completion:^(BOOL success, NSInteger statusCode) {
                         __typeof(self) strongSelf = weakSelf;
                         if (!strongSelf) {
-                            safeHandler();
+                            safeHandler(UIBackgroundFetchResultNoData);
                             return;
                         }
 
@@ -534,7 +534,7 @@
                         } else {
                             // "never", or "onFailure" that succeeded: JS is never notified, so we
                             // must tell the system ourselves that background processing is done.
-                            safeHandler();
+                            safeHandler(success ? UIBackgroundFetchResultNewData : UIBackgroundFetchResultFailed);
                         }
                     }];
                 }
