@@ -137,6 +137,7 @@ class PushPlugin : CordovaPlugin() {
 
           while (it.hasNext()) {
             val key = it.next()
+            @Suppress("DEPRECATION")
             val value = extras[key]
 
             when {
@@ -681,14 +682,14 @@ class PushPlugin : CordovaPlugin() {
 
   private fun checkForPostNotificationsPermission(): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      if (!PermissionHelper.hasPermission(this, Manifest.permission.POST_NOTIFICATIONS)) {
+      if (!cordova.hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
         if (ActivityCompat.shouldShowRequestPermissionRationale(
             activity,
             Manifest.permission.POST_NOTIFICATIONS
           )) {
           return false
         }
-        PermissionHelper.requestPermission(
+        cordova.requestPermission(
           this,
           REQ_CODE_INITIALIZE_PLUGIN,
           Manifest.permission.POST_NOTIFICATIONS
@@ -976,6 +977,9 @@ class PushPlugin : CordovaPlugin() {
     }
   }
 
+  // cordova-android only calls the replacement, onRequestPermissionsResult, since 15.1.0.
+  // Keep this override while older versions are supported.
+  @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
   override fun onRequestPermissionResult(
     requestCode: Int,
     permissions: Array<out String>?,

@@ -624,6 +624,7 @@ class FCMService : FirebaseMessagingService() {
         NotificationCompat.Builder(context, channelID)
       }
     } else {
+      @Suppress("DEPRECATION")
       return NotificationCompat.Builder(context)
     }
   }
@@ -1198,6 +1199,6 @@ class FCMService : FirebaseMessagingService() {
 
   private fun isAvailableSender(from: String?): Boolean {
     val savedSenderID = pushSharedPref.getString(PushConstants.SENDER_ID, "")
-    return from == savedSenderID || from!!.startsWith("/topics/")
+    return from == savedSenderID || (from != null && from.startsWith("/topics/"))
   }
 }
